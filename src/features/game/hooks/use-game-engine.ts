@@ -33,6 +33,12 @@ export const useGameEngine = () => {
   // Trigger state to force a re-render of coordinate-dependent GameBoard
   const [renderTick, setRenderTick] = useState(0);
 
+  // Increments each time food is eaten; drives the "eat" burst animation on the board
+  const [eatPulse, setEatPulse] = useState(0);
+
+  // Live tick duration (ms) mirrored to state so the board can sync its glide
+  const [tickMs, setTickMs] = useState(150);
+
   // Refs for tracking mutable states inside game tick closure
   const scoreRef = useRef(0);
   const speedLevelRef = useRef(1);
@@ -240,22 +246,19 @@ export const useGameEngine = () => {
         break;
     }
 
-    // 3. Collision Checks
-    const isWallCollision = checkWallCollision(newHead, BOARD_SIZE);
-    const isSelfCollision = checkSelfCollision(newHead, snakeRef.current);
+    // 3. Wall wrap-around: walls are no longer fatal. The snake passes through
+    // an edge and re-enters from the opposite side.
+    if (checkWallCollision(newHead, BOARD_SIZE)) {
+      newHead.x = (newHead.x + BOARD_SIZE.width) % BOARD_SIZE.width;
+      newHead.y = (newHead.y + BOARD_SIZE.height) % BOARD_SIZE.height;
+    }
 
-    if (isWallCollision || isSelfCollision) {
-      if (settingsRef.current.cheats.isInvincible) {
-        // Invincibility cheat: wrap walls, ignore body collision
-        if (isWallCollision) {
-          newHead.x = (newHead.x + BOARD_SIZE.width) % BOARD_SIZE.width;
-          newHead.y = (newHead.y + BOARD_SIZE.height) % BOARD_SIZE.height;
-        }
-      } else {
-        // Real crash -> trigger game over
-        handleGameOver(isWallCollision ? 'WALL_COLLISION' : 'SELF_COLLISION');
-        return;
-      }
+    // Self-collision is still fatal (unless invincibility cheat is active).
+    // Checked against the wrapped head so re-entry onto the body still counts.
+    const isSelfCollision = checkSelfCollision(newHead, snakeRef.current);
+    if (isSelfCollision && !settingsRef.current.cheats.isInvincible) {
+      handleGameOver('SELF_COLLISION');
+      return;
     }
 
     // 4. Movement: Add new head
@@ -264,7 +267,10 @@ export const useGameEngine = () => {
     // 5. Check if food is eaten
     if (newHead.x === foodRef.current.x && newHead.y === foodRef.current.y) {
       playEffect('eat');
-      
+
+      // Pulse the board's eat animation
+      setEatPulse((p) => p + 1);
+
       // Grow: keep tail segment. Calculate score (1 point per food)
       const newScore = scoreRef.current + 1;
       setScore(newScore);
@@ -314,10 +320,11 @@ export const useGameEngine = () => {
     clearLoop();
     if (isPaused || isGameOver) return;
     
-    const interval = settingsRef.current.cheats.speedOverride !== null 
-      ? settingsRef.current.cheats.speedOverride 
+    const interval = settingsRef.current.cheats.speedOverride !== null
+      ? settingsRef.current.cheats.speedOverride
       : speedMsRef.current;
 
+    setTickMs(interval);
     loopTimerRef.current = window.setTimeout(gameTick, interval);
   };
 
@@ -477,6 +484,8 @@ export const useGameEngine = () => {
     isCheatActive,
     gameTimeSeconds,
     hasStarted,
+    eatPulse,
+    tickMs,
     snake: snakeRef.current,
     food: foodRef.current,
     direction: directionRef.current,

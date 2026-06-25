@@ -68,6 +68,9 @@ export default {
         'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'shake': 'shake 0.4s ease-in-out',
         'score-pop': 'scorePop 0.15s ease-out',
+        'food-bob': 'foodBob 0.9s ease-in-out infinite',
+        'eat-ring': 'eatRing 0.45s ease-out forwards',
+        'eat-pop': 'eatPop 0.25s ease-out',
       },
       keyframes: {
         shake: {
@@ -79,7 +82,23 @@ export default {
           '0%': { transform: 'scale(1)' },
           '50%': { transform: 'scale(1.25)' },
           '100%': { transform: 'scale(1)' },
-        }
+        },
+        // Food gently bobs and breathes to draw the eye
+        foodBob: {
+          '0%, 100%': { transform: 'scale(0.85)' },
+          '50%': { transform: 'scale(1.05)' },
+        },
+        // Expanding ring burst emitted from the head when food is eaten
+        eatRing: {
+          '0%': { transform: 'scale(0.4)', opacity: '0.8' },
+          '100%': { transform: 'scale(2.6)', opacity: '0' },
+        },
+        // Quick squash-and-stretch pop on the head when eating
+        eatPop: {
+          '0%': { transform: 'scale(1)' },
+          '40%': { transform: 'scale(1.35)' },
+          '100%': { transform: 'scale(1)' },
+        },
       }
     },
   },

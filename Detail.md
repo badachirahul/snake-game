@@ -47,7 +47,7 @@ src/
 ## 4. Game Engine (`useGameEngine.ts`)
 *   **State & Mutation Synchronization:**
     *   High-frequency variables (like `snake` coordinates, current `direction`, `food` coordinates, and active timers) bypass React's standard state updates and are stored in mutable **React Refs**.
-    *   This prevents stale closure bugs inside the async interval loop and eliminates standard re-render latency, guaranteeing 60FPS tick rendering.
+    *   This prevents stale closure bugs inside the async interval loop and eliminates standard re-render latency. The loop is a self-rescheduling `setTimeout` whose interval scales from `150ms` down to `50ms` (~6–20 ticks/sec), not a fixed 60FPS render.
 *   **Game Rules:**
     *   **Grid Dimensions:** `20x20` board.
     *   **Snake Starting Length:** exactly `1` segment (just the head `[{ x: 10, y: 10 }]`).

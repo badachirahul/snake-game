@@ -2,41 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Palette matched to the Google-Snake game board: grass-green turf, snake
+   blue, apple red. The whole site themes off these tokens. */
 :root {
-  --color-primary: 5 150 105;
-  --color-secondary: 244 63 94;
-  --color-accent: 59 130 246;
-  --color-background: 248 250 252;
-  --color-surface: 255 255 255;
-  --color-border: 226 232 240;
-  --color-text-primary: 15 23 42;
-  --color-text-secondary: 71 85 105;
-  --color-text-disabled: 148 163 184;
-  --color-success: 16 185 129;
-  --color-warning: 245 158 11;
-  --color-error: 239 68 68;
-  --color-info: 59 130 246;
+  --color-primary: 67 128 45;        /* grass green — brand / buttons */
+  --color-secondary: 232 71 43;      /* apple red */
+  --color-accent: 74 114 232;        /* snake blue */
+  --color-background: 237 245 224;   /* soft turf-tinted background */
+  --color-surface: 252 254 248;      /* near-white green for cards */
+  --color-border: 205 224 180;       /* soft green border */
+  --color-text-primary: 33 48 25;    /* deep green-slate */
+  --color-text-secondary: 92 110 76;
+  --color-text-disabled: 150 168 132;
+  --color-success: 76 158 64;
+  --color-warning: 224 145 30;
+  --color-error: 224 70 45;
+  --color-info: 74 114 232;
+
+  /* Subtle page checkerboard, echoing the board turf at low contrast. */
+  --turf-a: #e8f1d6;
+  --turf-b: #eef5e2;
 }
 
 .dark {
-  --color-primary: 52 211 153;
-  --color-secondary: 251 113 133;
-  --color-accent: 96 165 250;
-  --color-background: 15 23 42;
-  --color-surface: 30 41 59;
-  --color-border: 51 65 85;
-  --color-text-primary: 248 250 252;
-  --color-text-secondary: 203 213 225;
-  --color-text-disabled: 100 116 139;
-  --color-success: 52 211 153;
-  --color-warning: 251 191 36;
-  --color-error: 248 113 113;
-  --color-info: 96 165 250;
+  --color-primary: 124 197 84;
+  --color-secondary: 240 110 84;
+  --color-accent: 124 156 255;
+  --color-background: 22 31 16;
+  --color-surface: 32 44 26;
+  --color-border: 53 71 41;
+  --color-text-primary: 235 244 224;
+  --color-text-secondary: 183 199 165;
+  --color-text-disabled: 120 138 102;
+  --color-success: 124 197 84;
+  --color-warning: 245 180 60;
+  --color-error: 240 110 84;
+  --color-info: 124 156 255;
+
+  --turf-a: #18210e;
+  --turf-b: #1c2613;
 }
 
 @layer base {
   body {
     @apply bg-game-background text-game-text-primary font-body transition-colors duration-200;
+    background-image: repeating-conic-gradient(var(--turf-a) 0% 25%, var(--turf-b) 0% 50%);
+    background-size: 48px 48px;
   }
   
   h1, h2, h3, h4, h5, h6 {

@@ -64,7 +64,7 @@ export const PlayPage: React.FC = () => {
       />
 
       {/* Gameplay Container */}
-      <div className="relative w-full aspect-square border-0 rounded-radius-lg overflow-hidden shadow-shadow-2">
+      <div className="relative w-full aspect-square rounded-radius-lg overflow-hidden shadow-shadow-2 ring-4 ring-[#578a34]">
         <GamePlayErrorBoundary
           currentScore={engine.score}
           onRestart={engine.resetGame}
@@ -75,6 +75,8 @@ export const PlayPage: React.FC = () => {
               snake={engine.snake}
               food={engine.food}
               direction={engine.direction}
+              eatPulse={engine.eatPulse}
+              tickMs={engine.tickMs}
             />
           </SwipeZone>
 

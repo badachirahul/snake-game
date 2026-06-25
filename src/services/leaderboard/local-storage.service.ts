@@ -3,6 +3,11 @@ import type { LeaderboardEntry } from '../../types';
 import { logger } from '../../utils/logger';
 
 const LEADERBOARD_KEY = 'snake_v1_leaderboard';
+// NOTE: This salt lives in client-side JS and is fully visible to anyone who
+// inspects the bundle, so the signature below is NOT real security. It only
+// deters casual tampering (e.g. hand-editing localStorage). A determined user
+// can recompute valid signatures. Real anti-cheat would require server-side
+// validation.
 const SECRET_SALT = 'retro-snake-super-secret-salt-2026';
 
 // Pure JS synchronous SHA-256 implementation for anti-tamper signature checking

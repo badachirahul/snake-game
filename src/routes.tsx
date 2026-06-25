@@ -10,17 +10,6 @@ import { WelcomeGuard } from './routes/guards/WelcomeGuard';
 import { DevModeGuard } from './routes/guards/DevModeGuard';
 
 // Pages (Screens)
-import WelcomePage from './pages/home-page'; // Welcome Nickname Setup Page
-import MainMenuPage from './pages/home-page'; // We can combine/use pages/home-page.tsx for Main Menu as well or keep them distinct.
-// Wait, routes.md lists:
-// - SCR-001 /welcome (Welcome nickname setup) -> WelcomePage (WelcomeScreen)
-// - SCR-002 / (Main Menu) -> HomePage (MainMenuScreen)
-// - SCR-003 /play/:mode (Game Board) -> PlayPage (GameScreen)
-// - SCR-004 /leaderboard -> LeaderboardPage (LeaderboardScreen)
-// - SCR-005 /settings -> SettingsPage (SettingsScreen)
-// - SCR-006 /settings/developer -> DevConsolePage (DeveloperConsoleScreen)
-
-// We'll export page components:
 import WelcomePageScreen from './pages/welcome-page';
 import MainMenuPageScreen from './pages/home-page';
 import PlayPageScreen from './pages/play-page';

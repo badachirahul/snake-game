@@ -16,15 +16,53 @@ test.describe('Snake Gameplay Flow', () => {
     await expect(playButton).toBeVisible();
     await playButton.click();
 
-    // Step 3: Verify Game Board is rendered and is in paused state
+    // Step 3: Verify Game Board is rendered and shows the pre-start overlay
     await expect(page.locator('[data-testid="game-board"]')).toBeVisible();
-    await expect(page.locator('text="GAME PAUSED"')).toBeVisible();
+    await expect(page.locator('text="NEW GAME"')).toBeVisible();
 
     // Step 4: Start playing by pressing Space
     await page.keyboard.press('Space');
-    
-    // Wait until game over overlay appears (should hit the wall after ~2-3 seconds)
-    await expect(page.locator('text="GAME OVER"')).toBeVisible({ timeout: 6000 });
+
+    // Walls now wrap instead of ending the game: after driving straight into
+    // the right wall for a moment the game must still be running.
+    await page.waitForTimeout(2000);
+    await expect(page.locator('text="GAME OVER"')).toHaveCount(0);
+
+    // Step 4b: Force a deterministic self-collision. Since walls now wrap, the
+    // only way to end the game is to run into the body. Seed a coiled snake
+    // whose next forward step lands on itself, remount the page so the engine
+    // restores it, then start.
+    await page.evaluate(() => {
+      localStorage.setItem('snake_v1_active_state', JSON.stringify({
+        boardSize: { width: 20, height: 20 },
+        // Head at (10,10) heading RIGHT; (11,10) is already part of the body.
+        snake: [
+          { x: 10, y: 10 }, { x: 10, y: 11 }, { x: 11, y: 11 },
+          { x: 11, y: 10 }, { x: 12, y: 10 },
+        ],
+        direction: 'RIGHT',
+        directionQueue: [],
+        food: { x: 2, y: 2 },
+        score: 5,
+        speed: 150,
+        isPaused: true,
+        isInvincible: false,
+        isCheat: false,
+        lastUpdated: new Date().toISOString(),
+      }));
+    });
+
+    // Remount the play page via client-side navigation (a full reload would
+    // lose the in-memory session before the guard runs) so the engine restores
+    // the seeded state.
+    await page.getByRole('link', { name: /Retro Snake/ }).click();
+    await expect(page.locator('text="Play Game"')).toBeVisible();
+    await page.click('text="Play Game"');
+    await expect(page.locator('[data-testid="game-board"]')).toBeVisible();
+
+    const gameOver = page.locator('text="GAME OVER"');
+    await page.keyboard.press('Space'); // start -> first tick collides with body
+    await expect(gameOver).toBeVisible({ timeout: 6000 });
 
     // Step 5: Verify Final Score text is visible
     await expect(page.locator('text="Final Score"')).toBeVisible();
